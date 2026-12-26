@@ -1,45 +1,49 @@
 # JustDNS Home Assistant Dashboard Template
 
-Lovelace dashboard template for the [JustDNS Home Assistant integration](https://github.com/bonderaustriaAT/justdns-homeassistant).
+Lovelace-Dashboard-Template für die [JustDNS Home-Assistant-Integration](https://github.com/bonderaustriaAT/justdns-homeassistant).
 
-All private entity names have been removed. The YAML is ready to adapt and share.
+Alle privaten Entity-Namen wurden entfernt. Das YAML ist bereit zum Anpassen und Teilen.
 
 ## Design
 
-Dark-themed panel with status banner, KPI tiles, control buttons, ApexCharts for 48h history and info cards.
+Dunkles Panel mit Status-Banner, KPI-Kacheln, Steuerungs-Buttons, ApexCharts für 48-Stunden-Verlauf und Info-Karten.
 
-## Requirements
+## Voraussetzungen
 
-Install via HACS:
+Über HACS installieren:
 
 - [button-card](https://github.com/custom-cards/button-card)
 - [layout-card](https://github.com/thomasloven/lovelace-layout-card)
 - [apexcharts-card](https://github.com/RomRider/apexcharts-card)
 - [card-mod](https://github.com/thomasloven/lovelace-card-mod)
 
-## Setup
+## Einrichtung
 
-1. Install the JustDNS integration from HACS (custom repository: `https://github.com/bonderaustriaAT/justdns-homeassistant`).
-2. Add your JustDNS instance and note the real entity IDs (Developer Tools → States). They usually contain a prefix based on the entry/device name.
-3. In `justdns-dashboard.yaml` replace every occurrence of the placeholder prefix `justdns_` with your actual prefix.
-4. Define the button-card templates `pn_kpi`, `pn_btn` and `pn_info` (or remove `template:` and style the cards directly).
-5. Add the dashboard YAML to your Lovelace configuration (or paste the cards into an existing view).
+1. JustDNS-Integration aus HACS installieren (Custom Repository: `https://github.com/bonderaustriaAT/justdns-homeassistant`).
+2. Deine JustDNS-Instanz hinzufügen und die echten Entity-IDs notieren (Entwicklerwerkzeuge → Zustände). Sie enthalten meist einen Prefix basierend auf dem Eintrags-/Gerätenamen.
+3. In `justdns-dashboard.yaml` jeden Vorkommen des Platzhalter-Prefix `justdns_` durch deinen echten Prefix ersetzen.
+4. Die button-card-Templates `pn_kpi`, `pn_btn` und `pn_info` definieren (oder `template:` entfernen und die Karten direkt stylen).
+5. Das Dashboard-YAML zu deiner Lovelace-Konfiguration hinzufügen (oder die Karten in eine bestehende Ansicht einfügen).
 
-## Entity mapping (examples)
+## Entity-Zuordnung (Beispiele)
 
-| Original (example) | Template placeholder |
+| Original (Beispiel) | Template-Platzhalter |
 |---|---|
 | `sensor.netzwerk_justdns_polster_anfragen_24_h` | `sensor.justdns_anfragen_24_h` |
 | `switch.netzwerk_justdns_polster_schutz` | `switch.justdns_schutz` |
 | `button.netzwerk_justdns_polster_5_min_pausieren` | `button.justdns_5_min_pausieren` |
 | … | … |
 
-The status banner logic, charts and buttons all use the same prefix so a simple search-and-replace works.
+Die Status-Banner-Logik, Charts und Buttons nutzen alle denselben Prefix, sodass ein einfaches Suchen-und-Ersetzen ausreicht.
 
-## Colors
+## Farben
 
-All theme colors are defined once in the `mod-card` style block (`--pn-bg`, `--pn-accent`, etc.). Change them there to restyle the whole dashboard.
+Alle Theme-Farben sind einmalig im `mod-card`-Style-Block definiert (`--pn-bg`, `--pn-accent` usw.). Dort ändern, um das ganze Dashboard umzugestalten.
 
-## License
+## Autor
 
-Feel free to use, adapt and share.
+Erstellt von Kevin Polster (Polster Network).
+
+## Lizenz
+
+Frei nutzbar, anpassbar und teilbar.
