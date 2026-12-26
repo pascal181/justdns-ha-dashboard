@@ -1,0 +1,450 @@
+# JustDNS Dashboard – einfach kopieren und einfügen
+# ==================================================
+# 1. Custom Cards via HACS installieren: button-card, layout-card, apexcharts-card, card-mod
+# 2. Überall "justdns_" durch deinen echten Prefix ersetzen (Entwicklerwerkzeuge → Zustände)
+# 3. Alles ab "title:" in ein neues Dashboard einfügen. Fertig.
+#
+# Keine Templates, keine Extra-Dateien, keine Konfigurationsfehler.
+
+title: JustDNS
+path: justdns
+icon: mdi:shield-check
+type: panel
+cards:
+  - type: custom:mod-card
+    card_mod:
+      style: |
+        ha-card {
+          --pn-bg: #10161d;
+          --pn-surface: #18212b;
+          --pn-line: #2a3746;
+          --pn-accent: #3ea6e8;
+          --pn-ok: #3fbf7f;
+          --pn-warn: #f2a93b;
+          --pn-bad: #e5534b;
+          --ha-card-background: var(--pn-surface);
+          --ha-card-border-color: var(--pn-line);
+          --ha-card-border-radius: 8px;
+          --primary-text-color: #eef3f8;
+          --secondary-text-color: #9fb0c0;
+          background: var(--pn-bg);
+          border: none;
+          box-shadow: none;
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 16px;
+          box-sizing: border-box;
+        }
+    card:
+      type: vertical-stack
+      cards:
+        # ===== STATUS BANNER =====
+        - type: custom:button-card
+          entity: switch.justdns_schutz
+          triggers_update: all
+          show_icon: true
+          show_state: false
+          show_label: true
+          variables:
+            s: |
+              [[[
+                const st = (id) => states[id] ? states[id].state : 'unavailable';
+                const p = 'justdns_';
+                const sw = st('switch.' + p + 'schutz');
+                const bis = st('sensor.' + p + 'pausiert_bis');
+                const n = Number(st('sensor.' + p + 'aktuelle_probleme')) || 0;
+                const red = 'var(--pn-bad)', amber = 'var(--pn-warn)';
+                if (['unavailable','unknown'].includes(sw))
+                  return [red, 'mdi:lan-disconnect', 'JustDNS nicht erreichbar', 'Server und Integration prüfen'];
+                if (st('binary_sensor.' + p + 'probleme') === 'on' || n > 0)
+                  return [red, 'mdi:alert', 'Problem erkannt', n + ' aktuelle Probleme'];
+                if (!['unknown','unavailable'].includes(bis) && new Date(bis) > new Date())
+                  return [amber, 'mdi:pause-circle', 'Schutz pausiert', 'Bis ' + new Date(bis).toLocaleTimeString('de-AT', {hour:'2-digit', minute:'2-digit'}) + ' Uhr'];
+                if (sw === 'off' || st('binary_sensor.' + p + 'schutz') === 'off')
+                  return [red, 'mdi:shield-off', 'Schutz ist aus', 'DNS-Anfragen werden nicht gefiltert'];
+                if (st('update.justdns') === 'on' || st('update.' + p + 'justdns') === 'on')
+                  return [amber, 'mdi:package-up', 'Update verfügbar', 'Details unten'];
+                return ['var(--pn-ok)', 'mdi:shield-check', 'Alles in Ordnung', 'Schutz aktiv, keine Probleme'];
+              ]]]
+          name: '[[[ return variables.s[2] ]]]'
+          label: '[[[ return variables.s[3] ]]]'
+          icon: '[[[ return variables.s[1] ]]]'
+          tap_action:
+            action: more-info
+          styles:
+            grid:
+              - grid-template-areas: '"i n" "i l"'
+              - grid-template-columns: 72px 1fr
+            card:
+              - padding: 16px
+              - border: '[[[ return ''2px solid '' + variables.s[0] ]]]'
+            icon:
+              - width: 44px
+              - color: '[[[ return variables.s[0] ]]]'
+            name:
+              - justify-self: start
+              - font-size: 26px
+              - font-weight: 700
+            label:
+              - justify-self: start
+              - font-size: 14px
+              - color: var(--secondary-text-color)
+
+        # ===== KPI KACHELN =====
+        - type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr))
+            grid-gap: 8px
+            margin: 0
+          cards:
+            - type: custom:button-card
+              entity: sensor.justdns_anfragen_24_h
+              name: Anfragen 24 h
+              icon: mdi:dns
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_geblockt_24_h
+              name: Geblockt 24 h
+              icon: mdi:cancel
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_anteil_geblockt
+              name: Blockquote
+              icon: mdi:shield-half-full
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_anteil_aus_dem_cache
+              name: Aus dem Cache
+              icon: mdi:cached
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_antwortzeit_median
+              name: Antwortzeit
+              icon: mdi:speedometer
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_aktive_gerate
+              name: Aktive Geräte
+              icon: mdi:devices
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+            - type: custom:button-card
+              entity: sensor.justdns_aktuelle_probleme
+              name: Probleme
+              icon: mdi:alert-circle-outline
+              show_state: true
+              show_icon: true
+              styles:
+                card: [height: 90px, padding: 10px]
+                grid: [grid-template-areas: '"i" "n" "s"', grid-template-rows: 1fr min-content min-content]
+                icon: [width: 22px, color: var(--pn-accent)]
+                name: [font-size: 12px, color: var(--secondary-text-color)]
+                state: [font-size: 18px, font-weight: 600, color: var(--primary-text-color)]
+              state:
+                - operator: template
+                  value: '[[[ return Number(entity.state) > 0 ]]]'
+                  styles:
+                    card: [border: 2px solid var(--pn-bad)]
+                    state: [color: var(--pn-bad)]
+
+        # ===== BUTTONS =====
+        - type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr))
+            grid-gap: 8px
+            margin: 0
+          cards:
+            - type: custom:button-card
+              entity: switch.justdns_schutz
+              name: Schutz ein/aus
+              icon: mdi:power
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: toggle
+                confirmation:
+                  text: Schutz wirklich umschalten?
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+              state:
+                - value: 'on'
+                  styles:
+                    icon: [color: var(--pn-ok)]
+                - value: 'off'
+                  styles:
+                    card: [border: 2px solid var(--pn-bad)]
+                    icon: [color: var(--pn-bad)]
+            - type: custom:button-card
+              entity: button.justdns_5_min_pausieren
+              name: 5 Min Pause
+              icon: mdi:timer-pause-outline
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_5_min_pausieren
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+            - type: custom:button-card
+              entity: button.justdns_15_min_pausieren
+              name: 15 Min Pause
+              icon: mdi:timer-pause-outline
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_15_min_pausieren
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+            - type: custom:button-card
+              entity: button.justdns_60_min_pausieren
+              name: 60 Min Pause
+              icon: mdi:timer-pause-outline
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_60_min_pausieren
+                confirmation:
+                  text: Schutz für 60 Minuten pausieren?
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+            - type: custom:button-card
+              entity: button.justdns_schutz_fortsetzen
+              name: Schutz fortsetzen
+              icon: mdi:play
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_schutz_fortsetzen
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+            - type: custom:button-card
+              entity: button.justdns_blocklisten_aktualisieren
+              name: Blocklisten aktualisieren
+              icon: mdi:playlist-check
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_blocklisten_aktualisieren
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+            - type: custom:button-card
+              entity: button.justdns_dns_cache_leeren
+              name: DNS-Cache leeren
+              icon: mdi:broom
+              show_state: false
+              show_icon: true
+              tap_action:
+                action: call-service
+                service: button.press
+                service_data:
+                  entity_id: button.justdns_dns_cache_leeren
+                confirmation:
+                  text: DNS-Cache leeren?
+              styles:
+                card: [height: 70px, padding: 8px]
+                grid: [grid-template-areas: '"i" "n"', grid-template-rows: 1fr min-content]
+                icon: [width: 24px, color: var(--pn-accent)]
+                name: [font-size: 12px, font-weight: 500]
+
+        # ===== CHARTS =====
+        - type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr))
+            grid-gap: 8px
+            margin: 0
+          cards:
+            - type: custom:apexcharts-card
+              graph_span: 48h
+              header:
+                show: true
+                title: Anfragen (24-h-Summe)
+              apex_config:
+                chart:
+                  height: 200
+                legend:
+                  show: true
+              all_series_config:
+                stroke_width: 2
+                extend_to: now
+              series:
+                - entity: sensor.justdns_anfragen_24_h
+                  name: Anfragen
+                  color: var(--pn-accent)
+                - entity: sensor.justdns_geblockt_24_h
+                  name: Geblockt
+                  color: var(--pn-warn)
+            - type: custom:apexcharts-card
+              graph_span: 48h
+              header:
+                show: true
+                title: Quoten in Prozent
+              apex_config:
+                chart:
+                  height: 200
+                legend:
+                  show: true
+              all_series_config:
+                stroke_width: 2
+                extend_to: now
+              series:
+                - entity: sensor.justdns_anteil_geblockt
+                  name: Geblockt
+                  color: var(--pn-warn)
+                - entity: sensor.justdns_anteil_aus_dem_cache
+                  name: Cache
+                  color: var(--pn-ok)
+            - type: custom:apexcharts-card
+              graph_span: 48h
+              header:
+                show: true
+                title: Aktive Geräte
+              apex_config:
+                chart:
+                  height: 200
+                legend:
+                  show: true
+              all_series_config:
+                stroke_width: 2
+                extend_to: now
+              series:
+                - entity: sensor.justdns_aktive_gerate
+                  name: Geräte
+                  color: var(--pn-accent)
+
+        # ===== INFO KARTEN =====
+        - type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+            grid-gap: 8px
+            margin: 0
+          cards:
+            - type: custom:button-card
+              entity: sensor.justdns_meistgeblockte_domain
+              name: Meistgeblockte Domain
+              icon: mdi:web-off
+              show_state: true
+              show_icon: true
+              styles:
+                card: [padding: 12px]
+                grid: [grid-template-areas: '"i n" "i s"', grid-template-columns: 40px 1fr]
+                icon: [width: 28px, color: var(--pn-accent)]
+                name: [justify-self: start, font-size: 13px, font-weight: 600]
+                state: [justify-self: start, font-size: 12px, color: var(--secondary-text-color)]
+            - type: custom:button-card
+              entity: update.justdns_justdns
+              name: JustDNS Server
+              icon: mdi:server
+              show_state: true
+              show_icon: true
+              state_display: >-
+                [[[ return (entity.state === 'on' ? 'Update auf ' +
+                entity.attributes.latest_version : 'Aktuell, ' +
+                entity.attributes.installed_version) ]]]
+              styles:
+                card: [padding: 12px]
+                grid: [grid-template-areas: '"i n" "i s"', grid-template-columns: 40px 1fr]
+                icon: [width: 28px, color: var(--pn-accent)]
+                name: [justify-self: start, font-size: 13px, font-weight: 600]
+                state: [justify-self: start, font-size: 12px, color: var(--secondary-text-color)]
+              state:
+                - value: 'on'
+                  styles:
+                    card: [border: 2px solid var(--pn-warn)]
+            - type: custom:button-card
+              entity: update.justdns
+              name: HA-Integration
+              icon: mdi:puzzle
+              show_state: true
+              show_icon: true
+              state_display: >-
+                [[[ return (entity.state === 'on' ? 'Update auf ' +
+                entity.attributes.latest_version : 'Aktuell, ' +
+                entity.attributes.installed_version) ]]]
+              styles:
+                card: [padding: 12px]
+                grid: [grid-template-areas: '"i n" "i s"', grid-template-columns: 40px 1fr]
+                icon: [width: 28px, color: var(--pn-accent)]
+                name: [justify-self: start, font-size: 13px, font-weight: 600]
+                state: [justify-self: start, font-size: 12px, color: var(--secondary-text-color)]
+              state:
+                - value: 'on'
+                  styles:
+                    card: [border: 2px solid var(--pn-warn)]
