@@ -1,24 +1,24 @@
 # JustDNS Lovelace Dashboard Template
 # =====================================
-# Private entities removed – ready to share.
+# Private Entitäten entfernt – bereit zum Teilen.
 #
-# REQUIRED CUSTOM CARDS (install via HACS):
+# BENÖTIGTE CUSTOM CARDS (via HACS installieren):
 #   - button-card
 #   - layout-card
 #   - apexcharts-card
-#   - card-mod (for mod-card)
+#   - card-mod (für mod-card)
 #
-# ENTITY PREFIX:
-#   All entities use the prefix "justdns_".
-#   Replace "justdns_" with your actual prefix from the JustDNS integration.
-#   Check Developer Tools → States for the real entity IDs of your setup.
-#   Typical examples: sensor.justdns_anfragen_24_h or sensor.netzwerk_justdns_xxx_...
+# ENTITY-PREFIX:
+#   Alle Entities nutzen den Prefix "justdns_".
+#   Ersetze "justdns_" durch deinen echten Prefix aus der JustDNS-Integration.
+#   Prüfe Entwicklerwerkzeuge → Zustände für die echten Entity-IDs deines Setups.
+#   Typische Beispiele: sensor.justdns_anfragen_24_h oder sensor.netzwerk_justdns_xxx_...
 #
 # BUTTON-CARD TEMPLATES:
-#   This dashboard references templates pn_kpi, pn_btn and pn_info.
-#   Define them in your button-card configuration (or remove template: and style inline).
+#   Dieses Dashboard referenziert die Templates pn_kpi, pn_btn und pn_info.
+#   Definiere sie in deiner button-card-Konfiguration (oder entferne template: und style direkt).
 #
-# Colors are defined once at the top of the mod-card – easy to adjust.
+# Farben sind einmalig oben im mod-card definiert – einfach anzupassen.
 
 title: JustDNS
 path: justdns
